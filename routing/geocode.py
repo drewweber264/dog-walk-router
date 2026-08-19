@@ -14,14 +14,17 @@ def geocode_address(address: str):
     if not address or not address.strip():
         raise GeocodeError("Address is empty.")
 
-    resp = requests.get(
-        NOMINATIM_URL,
-        params={"q": address, "format": "json", "limit": 1},
-        headers={"User-Agent": USER_AGENT},
-        timeout=15,
-    )
-    resp.raise_for_status()
-    results = resp.json()
+    try:
+        resp = requests.get(
+            NOMINATIM_URL,
+            params={"q": address, "format": "json", "limit": 1},
+            headers={"User-Agent": USER_AGENT},
+            timeout=15,
+        )
+        resp.raise_for_status()
+        results = resp.json()
+    except requests.RequestException as exc:
+        raise GeocodeError(f"Geocoding service unavailable: {exc}") from exc
     if not results:
         raise GeocodeError(f"Could not find a location for '{address}'.")
 

@@ -6,6 +6,7 @@ tree/grass/park proximity lower the cost) -> Dijkstra out to the target
 distance -> return the route as GeoJSON plus some walk stats.
 """
 from flask import Flask, jsonify, request, send_from_directory
+from werkzeug.exceptions import HTTPException
 
 from routing.geocode import geocode_address, GeocodeError
 from routing.overpass import fetch_osm_data, OverpassError
@@ -22,6 +23,14 @@ MAX_SEARCH_RADIUS_M = 4500.0
 @app.route("/")
 def index():
     return send_from_directory(app.static_folder, "index.html")
+
+
+@app.errorhandler(Exception)
+def handle_unexpected_error(exc):
+    if isinstance(exc, HTTPException):
+        return exc
+    app.logger.exception("Unhandled error in %s", request.path)
+    return jsonify({"error": "Something went wrong on our end. Please try again."}), 500
 
 
 @app.route("/api/route", methods=["POST"])
