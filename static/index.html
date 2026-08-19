@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dog Walk Route Optimizer</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="sidebar">
+  <h1>🐕 Dog Walk Router</h1>
+  <p class="subtitle">Finds a route that favors calm residential streets and green space (parks, trees, grass) over busy roads.</p>
+
+  <form id="route-form">
+    <label for="address">Starting address</label>
+    <input type="text" id="address" name="address" placeholder="123 Main St, Springfield" required />
+
+    <label for="distance">Walk length</label>
+    <div class="row">
+      <input type="number" id="distance" name="distance" min="0.1" step="0.1" value="1.5" required />
+      <select id="unit" name="unit">
+        <option value="mi">miles</option>
+        <option value="km">km</option>
+      </select>
+    </div>
+
+    <label>Route type</label>
+    <div class="toggle" id="mode-toggle">
+      <button type="button" class="toggle-option active" data-mode="roundtrip">There &amp; back</button>
+      <button type="button" class="toggle-option" data-mode="oneway">One-way</button>
+    </div>
+
+    <button type="submit" id="submit-btn">Find route</button>
+  </form>
+
+  <div id="status"></div>
+
+  <div id="candidates" class="hidden">
+    <h2>Route options</h2>
+    <div id="candidates-list"></div>
+  </div>
+
+  <div id="stats" class="hidden">
+    <h2>Route stats</h2>
+    <dl id="stats-list"></dl>
+  </div>
+
+  <p class="note">
+    First-pass MVP: "scenicness" is approximated from proximity to parks, trees,
+    and grass (OpenStreetMap doesn't have a scenic-quality dataset), and coverage
+    depends on how well your area is mapped in OpenStreetMap. Elevation/hilliness
+    isn't factored in yet.
+  </p>
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
